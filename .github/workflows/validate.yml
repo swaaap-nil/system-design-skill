@@ -46,7 +46,7 @@ jobs:
           node bin/install.mjs --dir "$tmp" -q
           node bin/install.mjs --dir "$tmp" | grep -q "current" \
             || { echo "re-install should report 'current'"; exit 1; }
-          sed -i 's/  version: "1.0.0"/  version: "9.9.9"/' skills/system-design-interview/SKILL.md
+          sed -i 's/^  version: ".*"/  version: "9.9.9"/' skills/system-design-interview/SKILL.md
           node bin/install.mjs --dir "$tmp" | grep -q "updated" \
             || { echo "version bump should trigger an update"; exit 1; }
           git checkout skills/system-design-interview/SKILL.md

@@ -159,23 +159,35 @@ If yes, or if you are unsure, the redaction is incomplete. Fix it. Unsure counts
 
 ---
 
-## Contribution steps to print
+## Opening the pull request
 
-After writing the shared file, print exactly this, substituting the real slug:
+After writing the shared file, offer this:
 
-```
-Saved: docs/system-design/<slug>.shared.md
-
-To contribute it to the community library:
-
-  1. Read the file. You are the last check — the redaction above was automated.
-  2. Fork github.com/swaaap-nil/system-design-skill
-  3. Copy the file to library/<slug>.md in your fork
-  4. Run: node scripts/build-index.mjs
-  5. Open a PR. The template asks you to confirm you have the right to share it.
-
-Full guide: CONTRIBUTING.md
+```bash
+node scripts/contribute.mjs docs/system-design/<slug>.shared.md
 ```
 
-**Do not run git commands, create branches, or open the pull request.** The user reviews the
-redaction first, and that review is the entire safety mechanism. Automating past it defeats it.
+The script does the mechanical work — fork, copy to `library/<slug>.md`, regenerate both indexes,
+run the check suite, branch, commit, push — then opens the **PR form** in the browser with the full
+diff. It stops there. The user clicks submit.
+
+It refuses to proceed if:
+
+- the credential scan finds anything
+- the structural check fails
+- required frontmatter is missing, including `contributed_by`
+- an entry with that slug already exists upstream
+
+When `source` is `anonymized` it prints an extra warning naming what to look for in the diff:
+internal service names in paths, a feature that fingerprints the company, version pins, real traffic
+numbers, anything quoted from a comment.
+
+Add `--dry-run` to check the gates without touching GitHub.
+
+**Do not run `git push` or `gh pr create` yourself, and do not reconstruct these steps by hand.**
+The script routes the final act through GitHub's own PR form so the human sees the diff before
+anything is public. Assembling the steps manually skips that, which is the one thing this flow
+exists to prevent.
+
+If `gh` is not installed or not authenticated, say so and stop. The fallback is the manual route in
+CONTRIBUTING.md, which the user drives.

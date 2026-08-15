@@ -61,7 +61,7 @@ question"*, *"how would this scale"*, *"what breaks first"*, *"where are the bot
 | `/system-design-interview interview` | **Socratic mode** — you get the question and requirements, you propose a design, then it grades you against a Staff-level rubric before revealing the answer |
 | `/system-design-interview deep caching` | Three deep dives on one topic instead of two general ones |
 | `/system-design-interview save` | Writes the brief to `docs/system-design/<slug>.md` — full fidelity, real paths, stays local |
-| `/system-design-interview contribute` | Writes a **redacted** version safe to publish, then prints the steps to PR it to the [library](library/) |
+| `/system-design-interview contribute` | Writes a **redacted** version safe to publish, then opens the [library](library/) PR for you — stopping at the form so you see the diff |
 | `/system-design-interview similar` | Matches your repo against the [library](library/) and reports the closest problems — no brief |
 | `/system-design-interview services/api` | Scope to a subdirectory in a monorepo |
 
@@ -160,9 +160,20 @@ From the [worked example](skills/system-design-interview/references/example-outp
 the people who work in them, then redacted so they can be published. Because each one started from
 working code, the bottlenecks are ones that actually bit someone rather than ones that read well.
 
-Contribute yours with `/system-design-interview contribute` — it runs an eligibility check, redacts
-the output, and hands you the PR steps. It deliberately stops short of opening the PR, because you
-reviewing the redaction *is* the safety mechanism.
+Contribute yours with `/system-design-interview contribute` — it runs an eligibility check and
+redacts the output. Then one command does the rest:
+
+```bash
+node scripts/contribute.mjs docs/system-design/<slug>.shared.md
+```
+
+Fork, copy, reindex, run the check suite, push a branch, and open the **PR form in your browser with
+the full diff** — without submitting it. It refuses outright if the credential scan finds anything or
+the structural check fails.
+
+The stop at the PR form is deliberate. Automated redaction catches patterns; it can't know that your
+unusual pricing model identifies your employer. You reading that diff is the safety mechanism, so
+it's placed where GitHub itself enforces it.
 
 Entries can also record how they were made — effort tier, files read, agent, model, tokens, wall-clock
 time — which shows up in the index's **Made with** column. The agent fills in only what it can

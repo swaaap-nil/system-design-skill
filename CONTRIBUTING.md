@@ -52,22 +52,30 @@ Then in your AI tool:
 ```
 
 This runs the eligibility check with you, produces a **redacted** brief, and writes it to
-`docs/system-design/<slug>.shared.md`. It will not open a PR — that's deliberate.
+`docs/system-design/<slug>.shared.md`.
 
-Then:
+Fill in the frontmatter — see [`library/_template.md`](library/_template.md) for the fields and the
+fixed category list — then:
 
-1. **Read the file, properly.** The redaction is automated. You are the check on it, and you are
-   the only person who knows what's actually identifying about your system. Look specifically for:
-   internal service names in paths, a distinctive feature that fingerprints the company, version
-   pins, real traffic numbers, anything from a comment.
-2. Fork this repo, copy the file to `library/<slug>.md`.
-3. Fill in the frontmatter — see [`library/_template.md`](library/_template.md) for the fields and
-   the fixed category list.
-4. Run `node scripts/build-index.mjs`. This regenerates two files: the human index at
-   `library/README.md`, and `skills/.../references/library-index.md`, which ships inside the skill
-   so an installed copy can point people at your entry. Commit both.
-5. Open a PR. The template asks you to confirm the eligibility check; that confirmation is on you,
-   not on the reviewer.
+```bash
+node scripts/contribute.mjs docs/system-design/<slug>.shared.md
+```
+
+That forks this repo, copies your file into `library/`, regenerates both indexes, runs the full
+check suite, pushes a branch, and opens the **PR form in your browser with the complete diff**. It
+does not submit.
+
+**Read that diff.** It is the only step that cannot be automated, and it is the entire reason the
+flow stops there. Automated redaction catches patterns; it cannot know that your unusual pricing
+model or one distinctive integration identifies your employer. Look specifically for internal
+service names in paths, version pins, real traffic numbers, and anything quoted from a comment.
+
+The script refuses to run if the credential scan finds anything, the structural check fails,
+required frontmatter is missing, or the slug already exists upstream. `--dry-run` checks all of that
+without touching GitHub.
+
+Prefer to do it by hand? Fork, copy to `library/<slug>.md`, run `node scripts/build-index.mjs`,
+commit both regenerated indexes, and open a PR. Same outcome, more steps.
 
 For a local copy that keeps your real paths and names, use `save` instead of `contribute`. That one
 never leaves your repo, and you shouldn't redact it — the citations are what make it verifiable.

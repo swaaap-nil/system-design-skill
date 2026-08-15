@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs read access to the repository. Works best with git available.
 allowed-tools: Read Grep Glob Bash(git ls-files:*) Bash(git log:*) Bash(git rev-parse:*) Bash(wc:*) Bash(find:*)
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: "https://github.com/swaaap-nil/system-design-skill"
 ---
 
@@ -26,7 +26,7 @@ Read `$ARGUMENTS`. If empty, use `brief`.
 | `deep <topic>` | Skip to section 7. Produce three bottlenecks on `<topic>` instead of two, each with the full failure math. |
 | `interview` | Socratic mode. Emit **sections 1–4 only**, then stop and ask the user to propose a high-level design. Critique their answer against `references/rubric.md`, then reveal sections 5–7. Do not reveal the answer early. |
 | `save [slug]` | Produce the brief, then write it to `docs/system-design/<slug>.md` in the repo. Full fidelity — real paths, real names. Stays local. See Phase 4. |
-| `contribute [slug]` | Produce a **redacted** brief safe to publish, write it to `docs/system-design/<slug>.shared.md`, and print the PR steps. Follows `references/publishing.md` exactly. See Phase 4. |
+| `contribute [slug]` | Produce a **redacted** brief safe to publish, write it to `docs/system-design/<slug>.shared.md`, then offer to open the PR with `scripts/contribute.mjs`. Follows `references/publishing.md` exactly. See Phase 4. |
 | `similar` | Recon only, then match this repo against the community library and report the closest problems. No brief. See Phase 5. |
 | `<path>` | Scope recon to that subdirectory. Useful in a monorepo. |
 
@@ -347,8 +347,23 @@ generalise identifiers, strip anything operational — then re-read the result a
 question in the output: *could a reader identify the original system or organisation?* If yes, the
 redaction is incomplete; fix it before writing the file.
 
-Finish by printing the contribution steps from `references/publishing.md`. Do not open a pull
-request, create a branch, or run git commands on the user's behalf.
+Then offer to open the PR:
+
+```bash
+node scripts/contribute.mjs docs/system-design/<slug>.shared.md
+```
+
+That script forks, copies, regenerates the index, runs the check suite, commits, pushes, and opens
+the **PR form** in the user's browser with the full diff visible. It does not submit. Tell the user
+plainly that reading that diff is the point — automated redaction is not trustworthy on its own, and
+a published brief cannot be un-published.
+
+It refuses outright on a failed credential scan or a failed structural check, so do not attempt to
+work around either; fix the brief instead. If `gh` is missing or unauthenticated the script says so
+— relay that rather than falling back to manual git commands.
+
+**Never run `git push` or `gh pr create` yourself.** The script exists so that the review gate sits
+where GitHub enforces it. Reconstructing the steps by hand removes the gate.
 
 ## Phase 5 — Similar problems
 
@@ -418,3 +433,5 @@ Bundled scripts, run rather than read:
   and checks the structural contract. Run after `save` or `contribute`.
 - `scripts/scan-secrets.mjs` — scans written markdown for credentials. Run after `save` or
   `contribute`, and suggest the user run it over `docs/system-design/` before committing.
+- `scripts/contribute.mjs` — forks, copies, indexes, checks, pushes, and opens the library PR form
+  in the browser without submitting. Offer it after `contribute`; never hand-roll the git steps.
