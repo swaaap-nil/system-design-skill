@@ -14,11 +14,28 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const SKILL = 'system-design-interview';
-const VERSION = '1.0.0';
 const REPO = 'https://github.com/swaaap-nil/system-design-skill';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SOURCE = path.resolve(HERE, '..', 'skills', SKILL);
+
+/**
+ * The skill's SKILL.md is the single source of truth for its version.
+ *
+ * This used to be a hardcoded constant compared against the installed copy's
+ * frontmatter. When the two drifted the installer failed silently: a stale
+ * constant made every install report `current` and refuse to update, and users
+ * had no reason to reach for --force. Reading both sides from the same field
+ * makes disagreement impossible.
+ */
+function readVersion(skillMd) {
+  try {
+    const head = fs.readFileSync(skillMd, 'utf8').slice(0, 2048);
+    return head.match(/^\s*version:\s*["']?([^"'\n]+)/m)?.[1]?.trim() ?? null;
+  } catch { return null; }
+}
+
+const VERSION = readVersion(path.join(SOURCE, 'SKILL.md')) ?? 'unknown';
 
 /* ------------------------------------------------------------------ targets */
 
@@ -173,7 +190,11 @@ function installTo(dest) {
 
   if (already && !opts.force) {
     const installed = readVersion(path.join(target, 'SKILL.md'));
-    if (installed === VERSION) return { target, status: 'current' };
+    // Only skip on a confident match. An unreadable or version-less installed
+    // copy must be reinstalled, not assumed current.
+    if (installed && installed === VERSION && VERSION !== 'unknown') {
+      return { target, status: 'current' };
+    }
   }
   if (opts.dryRun) return { target, status: already ? 'would update' : 'would install' };
 
@@ -181,13 +202,6 @@ function installTo(dest) {
   fs.rmSync(target, { recursive: true, force: true });
   fs.cpSync(SOURCE, target, { recursive: true });
   return { target, status: already ? 'updated' : 'installed' };
-}
-
-function readVersion(skillMd) {
-  try {
-    const head = fs.readFileSync(skillMd, 'utf8').slice(0, 2048);
-    return head.match(/^\s*version:\s*["']?([^"'\n]+)/m)?.[1]?.trim() ?? null;
-  } catch { return null; }
 }
 
 const AGENTS_START = `<!-- ${SKILL}:start -->`;

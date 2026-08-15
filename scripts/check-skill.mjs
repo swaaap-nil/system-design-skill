@@ -97,6 +97,19 @@ function checkSkill(dir) {
     if (!fs.existsSync(path.join(dir, rel))) errors.push(`${file}: references missing file '${rel}'`);
   }
 
+  // package.json and SKILL.md both carry a version. The installer reads only
+  // SKILL.md, so a mismatch is no longer a functional bug — but it makes releases
+  // incoherent, so keep them in step.
+  if (name === 'system-design-interview' && fs.existsSync('package.json')) {
+    const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+    const skillVersion = fields.metadata?.nested
+      ? text.match(/^\s+version:\s*["']?([^"'\n]+)/m)?.[1]?.trim()
+      : null;
+    if (skillVersion && pkg && skillVersion !== pkg) {
+      errors.push(`${file}: metadata.version '${skillVersion}' does not match package.json '${pkg}'`);
+    }
+  }
+
   const refs = path.join(dir, 'references');
   const refCount = fs.existsSync(refs) ? fs.readdirSync(refs).length : 0;
   console.log(`  ${n ?? name}  ${lines} body lines, ${refCount} reference file(s)`);
