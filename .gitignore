@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+npm-debug.log*
+
+# Installed copies of this repo's own skill. `skills/` is the single source of
+# truth; run `./install.sh` locally to dogfood without committing duplicates.
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.opencode/
+.github/skills/

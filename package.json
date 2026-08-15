@@ -1,0 +1,53 @@
+{
+  "name": "system-design-interview",
+  "version": "1.0.0",
+  "description": "Turn any codebase into a Staff-level system design interview problem. A portable Agent Skill for Claude Code, Cursor, Copilot, Codex, Gemini CLI and 30+ other AI coding tools.",
+  "type": "module",
+  "bin": {
+    "system-design-interview": "./bin/install.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/install.mjs",
+    "test": "node ./scripts/check-skill.mjs && node ./scripts/build-index.mjs --check && node ./skills/system-design-interview/scripts/scan-secrets.mjs library && node ./skills/system-design-interview/scripts/verify-brief.mjs library/ --structure-only && sh -n ./install.sh",
+    "validate": "node ./scripts/check-skill.mjs",
+    "index": "node ./scripts/build-index.mjs",
+    "verify": "node ./skills/system-design-interview/scripts/verify-brief.mjs",
+    "scan": "node ./skills/system-design-interview/scripts/scan-secrets.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "install.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agent-skills",
+    "skill",
+    "system-design",
+    "system-design-interview",
+    "interview-prep",
+    "claude-code",
+    "cursor",
+    "copilot",
+    "codex",
+    "gemini-cli",
+    "ai-agents",
+    "architecture",
+    "staff-engineer",
+    "hello-interview"
+  ],
+  "author": "Swapnil S",
+  "license": "MIT",
+  "homepage": "https://github.com/swaaap-nil/system-design-skill#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/swaaap-nil/system-design-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/swaaap-nil/system-design-skill/issues"
+  },
+  "engines": {
+    "node": ">=16.7.0"
+  }
+}

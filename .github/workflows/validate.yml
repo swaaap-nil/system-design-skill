@@ -1,0 +1,52 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Frontmatter conforms to the Agent Skills spec
+        run: node scripts/check-skill.mjs
+
+      - name: Library entries are valid and the index is current
+        run: node scripts/build-index.mjs --check
+
+      - name: No credentials in published content
+        run: node skills/system-design-interview/scripts/scan-secrets.mjs library
+
+      - name: Library briefs pass structural verification
+        run: node skills/system-design-interview/scripts/verify-brief.mjs library/ --structure-only
+
+      - name: Installer runs clean (dry run)
+        run: |
+          node bin/install.mjs --help
+          node bin/install.mjs --all --dry-run --dir "$(mktemp -d)"
+
+      - name: Installer actually installs
+        run: |
+          tmp="$(mktemp -d)"
+          node bin/install.mjs --all --dir "$tmp"
+          test -f "$tmp/.agents/skills/system-design-interview/SKILL.md"
+          test -f "$tmp/.claude/skills/system-design-interview/SKILL.md"
+          test -f "$tmp/.agents/skills/system-design-interview/references/bottlenecks.md"
+          grep -q "system-design-interview:start" "$tmp/AGENTS.md"
+
+      - name: Shell installer is valid POSIX sh
+        run: sh -n install.sh
+
+      - name: Shell installer works from a checkout
+        run: |
+          tmp="$(mktemp -d)"
+          ./install.sh --all --dir "$tmp"
+          test -f "$tmp/.agents/skills/system-design-interview/SKILL.md"
+          test -f "$tmp/.claude/skills/system-design-interview/references/numbers.md"
+          grep -q "system-design-interview:start" "$tmp/AGENTS.md"
