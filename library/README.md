@@ -13,13 +13,19 @@ eligibility section first — the synthetic route exists for exactly that case.
 
 <!-- index:start -->
 
-**1 problem** across 1 category.
+**2 problems** across 2 categories.
 
 ### Booking and Inventory
 
 | Problem | The crux | Stack | Level | Made with |
 | :-- | :-- | :-- | :-- | :-- |
 | [Class booking platform](class-booking-platform.md) | Hard capacity limit under a burst of concurrent writes to a single row | python, django, postgres, redis, celery | staff | hand-authored |
+
+### Infrastructure and Platform
+
+| Problem | The crux | Stack | Level | Made with |
+| :-- | :-- | :-- | :-- | :-- |
+| [Free-threaded language runtime](free-threaded-python-runtime.md) | A cycle collector must snapshot the whole heap across every interpreter in the process, with no GIL to serialise mutators and no pause long enough to notice | rust, python, wasm | staff | standard |
 
 <!-- index:end -->
 
