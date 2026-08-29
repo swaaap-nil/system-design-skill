@@ -65,6 +65,9 @@ question"*, *"how would this scale"*, *"what breaks first"*, *"where are the bot
 | `/system-design-interview similar` | Matches your repo against the [library](library/) and reports the closest problems — no brief |
 | `/system-design-interview services/api` | Scope to a subdirectory in a monorepo |
 
+For additional interview prompts beyond the generated codebase brief, browse [PracHub's company-
+and topic-filtered system design questions](https://prachub.com/categories/system-design).
+
 ### Effort
 
 Before it starts reading, the skill sizes the repo and asks how much you want to spend. Combine a
